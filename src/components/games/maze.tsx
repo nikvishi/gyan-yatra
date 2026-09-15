@@ -168,11 +168,11 @@ export function MazePlay({
                 <div
                   key={`${x}-${y}`}
                   className={cn(
-                    "aspect-square",
-                    cell.n && "border-t-2 border-ink/60",
-                    cell.e && "border-r-2 border-ink/60",
-                    cell.s && "border-b-2 border-ink/60",
-                    cell.w && "border-l-2 border-ink/60",
+                    "aspect-square shadow-[inset_0_-2px_0_rgba(44,33,24,0.05)]",
+                    cell.n && "border-t-[3px] border-ink/65",
+                    cell.e && "border-r-[3px] border-ink/65",
+                    cell.s && "border-b-[3px] border-ink/65",
+                    cell.w && "border-l-[3px] border-ink/65",
                     end && "bg-leaf/15",
                   )}
                 >
@@ -182,7 +182,15 @@ export function MazePlay({
                     </span>
                   ) : end ? (
                     <span className="grid size-full place-items-center">
-                      <Flag className="size-4 text-leaf sm:size-5" />
+                      <span
+                        className="grid size-[68%] place-items-center rounded-md"
+                        style={{
+                          background: "linear-gradient(180deg, color-mix(in oklab, var(--color-leaf) 82%, white 18%), var(--color-leaf))",
+                          boxShadow: "0 2px 0 0 color-mix(in oklab, var(--color-leaf) 55%, black 45%)",
+                        }}
+                      >
+                        <Flag className="size-[62%] text-paper" />
+                      </span>
                     </span>
                   ) : null}
                 </div>
