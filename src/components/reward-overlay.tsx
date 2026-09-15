@@ -1,9 +1,11 @@
+import { useEffect } from "react";
 import { Link } from "@tanstack/react-router";
 import { Award, Sparkles } from "lucide-react";
 import { BADGES } from "@/lib/content";
 import { Button } from "@/components/ui/button";
 import { StarRow } from "@/components/stars";
 import { Confetti } from "@/components/confetti";
+import { hapticWin } from "@/lib/haptics";
 
 export function RewardOverlay({
   title,
@@ -23,15 +25,21 @@ export function RewardOverlay({
   onAgain?: () => void;
 }) {
   const unique = [...new Set(newBadges)];
+
+  useEffect(() => {
+    if (stars >= 1) hapticWin();
+  }, [stars]);
+
   return (
     <div className="fixed inset-0 z-40 grid place-items-center bg-night/50 p-5">
+      {stars >= 2 && <Confetti count={70} fullscreen />}
       <div className="relative w-full max-w-sm overflow-hidden rounded-2xl bg-paper p-6 text-center shadow-lift rise-in">
-        {stars >= 2 && <Confetti count={40} />}
-        <Sparkles className="mx-auto size-8 text-marigold" />
+        {stars >= 2 && <Confetti count={30} />}
+        <Sparkles className="juice-tada mx-auto size-9 text-marigold" />
         <h2 className="mt-3 font-display text-3xl font-semibold">Journey marked</h2>
         <p className="mt-1 text-sm text-muted">{title}</p>
         <div className="mt-5 flex justify-center">
-          <StarRow value={stars} size="lg" />
+          <StarRow value={stars} size="lg" animate />
         </div>
         <p className="mt-2 text-sm tabular-nums text-muted">
           {score} / {maxScore}

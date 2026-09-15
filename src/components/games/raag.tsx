@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Music4, Play } from "lucide-react";
+import { Confetti } from "@/components/confetti";
 import type { AgeGroup } from "@/lib/types";
 import { starsFromScore } from "@/lib/content";
 import { playComplete, playNote, playWrong, type SwarNote } from "@/lib/audio";
+import { hapticError, hapticTap, hapticWin } from "@/lib/haptics";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { PlayFinish } from "./types";
@@ -31,6 +33,7 @@ export function RaagPlay({ age, onFinish }: { age: AgeGroup; onFinish: (r: PlayF
   const [litIndex, setLitIndex] = useState<number | null>(null);
   const [userStep, setUserStep] = useState(0);
   const [mistakes, setMistakes] = useState(0);
+  const [shakeTick, setShakeTick] = useState(0);
   const timers = useRef<number[]>([]);
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
@@ -58,10 +61,13 @@ export function RaagPlay({ age, onFinish }: { age: AgeGroup; onFinish: (r: PlayF
   function tap(padIdx: number) {
     if (phase !== "listening") return;
     playNote(pads[padIdx].note, 0.2);
+    hapticTap();
     setLitIndex(padIdx);
     window.setTimeout(() => setLitIndex(null), 160);
     if (sequence[userStep] !== padIdx) {
       playWrong();
+      hapticError();
+      setShakeTick((s) => s + 1);
       setMistakes((m) => m + 1);
       setPhase("showing");
       window.setTimeout(() => grow(), 500);
@@ -72,6 +78,7 @@ export function RaagPlay({ age, onFinish }: { age: AgeGroup; onFinish: (r: PlayF
       if (round >= totalRounds) {
         setPhase("done");
         playComplete();
+        hapticWin();
       } else {
         window.setTimeout(() => grow(), 500);
       }
@@ -84,7 +91,8 @@ export function RaagPlay({ age, onFinish }: { age: AgeGroup; onFinish: (r: PlayF
   const max = totalRounds * 12;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="relative flex flex-col gap-4">
+      {phase === "done" && <Confetti count={40} />}
       <p className="text-sm text-muted">
         Watch the swar light up, then tap the pads back in the same order. Each round adds one more note.
       </p>
@@ -96,7 +104,11 @@ export function RaagPlay({ age, onFinish }: { age: AgeGroup; onFinish: (r: PlayF
         <span className="text-sm tabular-nums text-muted">Slips {mistakes}</span>
       </div>
       <div
-        className="mx-auto grid w-full max-w-sm gap-2.5"
+        key={shakeTick}
+        className={cn(
+          "mx-auto grid w-full max-w-sm gap-2.5",
+          phase === "showing" && shakeTick > 0 && "juice-shake",
+        )}
         style={{ gridTemplateColumns: `repeat(${padCount > 4 ? 3 : 2}, minmax(0, 1fr))` }}
       >
         {pads.map((p, i) => (
@@ -106,9 +118,9 @@ export function RaagPlay({ age, onFinish }: { age: AgeGroup; onFinish: (r: PlayF
             disabled={phase !== "listening"}
             onClick={() => tap(i)}
             className={cn(
-              "aspect-square rounded-2xl text-lg font-display font-semibold text-paper shadow-card transition-transform duration-150",
+              "aspect-square rounded-2xl text-lg font-display font-semibold text-paper shadow-card transition-transform duration-100",
               p.color,
-              litIndex === i ? "scale-95 brightness-125 ring-4 ring-paper" : "scale-100",
+              litIndex === i ? "scale-90 brightness-125 ring-4 ring-paper" : "scale-100 active:scale-90",
               phase !== "listening" && "opacity-80",
             )}
           >

@@ -2,7 +2,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Flag, Gem, Smile } from "lucide-react";
 import type { AgeGroup } from "@/lib/types";
 import { starsFromScore } from "@/lib/content";
-import { playComplete, playCorrect, playPop, playStep } from "@/lib/audio";
+import { playComplete, playCorrect, playPop, playStep, playWrong } from "@/lib/audio";
+import { hapticError, hapticSuccess, hapticTap, hapticWin } from "@/lib/haptics";
+import { Confetti } from "@/components/confetti";
+import { Burst } from "@/components/burst";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { PlayFinish } from "./types";
@@ -71,21 +74,31 @@ export function MazePlay({
   const [got, setGot] = useState<string[]>([]);
   const [moves, setMoves] = useState(0);
   const [done, setDone] = useState(false);
+  const [bump, setBump] = useState(0);
+  const [gotBurst, setGotBurst] = useState(0);
 
   function step(dir: Dir) {
     if (done) return;
     const cell = maze[pos.y][pos.x];
-    if (cell[dir]) return;
+    if (cell[dir]) {
+      playWrong();
+      hapticError();
+      setBump((b) => b + 1);
+      return;
+    }
     const next = {
       x: pos.x + (dir === "e" ? 1 : dir === "w" ? -1 : 0),
       y: pos.y + (dir === "s" ? 1 : dir === "n" ? -1 : 0),
     };
     playStep();
+    hapticTap();
     const key = `${next.x},${next.y}`;
     const bag = coins0.includes(key) && !got.includes(key) ? [...got, key] : got;
     if (bag.length > got.length) {
       playPop();
       playCorrect();
+      hapticSuccess();
+      setGotBurst((b) => b + 1);
     }
     setGot(bag);
     setPos(next);
@@ -93,6 +106,7 @@ export function MazePlay({
     if (next.x === size - 1 && next.y === size - 1 && bag.length >= need) {
       setDone(true);
       playComplete();
+      hapticWin();
     }
   }
 
@@ -152,10 +166,15 @@ export function MazePlay({
         Collect {need} diyas, then reach the flag in the far corner. Swipe the board, use the pad, or arrow keys.
       </p>
       <div
-        className="relative mx-auto w-full max-w-sm touch-none select-none rounded-2xl bg-gradient-to-br from-saffron/10 via-paper to-leaf/10 p-1.5 shadow-card"
+        key={bump}
+        className={cn(
+          "relative mx-auto w-full max-w-sm touch-none select-none rounded-2xl bg-gradient-to-br from-saffron/10 via-paper to-leaf/10 p-1.5 shadow-card",
+          bump > 0 && "juice-shake",
+        )}
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
       >
+        {done && <Confetti count={50} fullscreen />}
         <div
           className="grid gap-0"
           style={{ gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))` }}
@@ -208,7 +227,11 @@ export function MazePlay({
             height: `${cellPct}%`,
           }}
         >
-          <span className="grid size-[72%] place-items-center rounded-full bg-saffron text-paper shadow-card">
+          {gotBurst > 0 && <Burst key={gotBurst} count={10} />}
+          <span
+            key={`${pos.x}-${pos.y}`}
+            className="pop-in grid size-[72%] place-items-center rounded-full bg-saffron text-paper shadow-card"
+          >
             <Smile className="size-[65%]" />
           </span>
         </div>

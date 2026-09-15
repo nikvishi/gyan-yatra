@@ -1,4 +1,4 @@
-import { useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import {
   Building2,
   Droplet,
@@ -13,6 +13,9 @@ import {
 import type { AgeGroup } from "@/lib/types";
 import { starsFromScore } from "@/lib/content";
 import { playComplete, playCorrect, playPop, playTap, playWrong } from "@/lib/audio";
+import { hapticError, hapticSuccess, hapticTap, hapticWin } from "@/lib/haptics";
+import { Confetti } from "@/components/confetti";
+import { Burst } from "@/components/burst";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { PlayFinish } from "./types";
@@ -91,6 +94,16 @@ export function VillagePlay({
   const [held, setHeld] = useState<Piece | null>(spec.pieces[0]);
   const [placed, setPlaced] = useState<Place[]>([]);
   const [msg, setMsg] = useState<string | null>(null);
+  const [errorTick, setErrorTick] = useState(0);
+  const [shaking, setShaking] = useState(false);
+  const [lastPlacedId, setLastPlacedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (errorTick === 0) return;
+    setShaking(true);
+    const t = window.setTimeout(() => setShaking(false), 380);
+    return () => window.clearTimeout(t);
+  }, [errorTick]);
 
   const occupied = useMemo(() => {
     const s = new Set<string>();
@@ -106,6 +119,8 @@ export function VillagePlay({
     if (!held) return;
     if (cx + held.w > spec.size || cy + held.h > spec.size) {
       playWrong();
+      hapticError();
+      setErrorTick((t) => t + 1);
       setMsg("That hangs off the map.");
       return;
     }
@@ -113,6 +128,8 @@ export function VillagePlay({
       for (let x = 0; x < held.w; x++) {
         if (occupied.has(`${cx + x},${cy + y}`)) {
           playWrong();
+          hapticError();
+          setErrorTick((t) => t + 1);
           setMsg("Something already sits there.");
           return;
         }
@@ -121,13 +138,17 @@ export function VillagePlay({
     if (held.id === "school" && (age === "scholar" || age === "youth")) {
       if (cx === 0 || cy === 0 || cx + held.w === spec.size || cy + held.h === spec.size) {
         playWrong();
+        hapticError();
+        setErrorTick((t) => t + 1);
         setMsg("The school must sit inside, not on the edge.");
         return;
       }
     }
     playPop();
     playCorrect();
+    hapticSuccess();
     setMsg(null);
+    setLastPlacedId(held.id);
     setPlaced((ps) => [
       ...ps,
       { id: held.id, x: cx, y: cy, w: held.w, h: held.h, tone: held.tone, icon: held.icon, roof: held.roof },
@@ -140,6 +161,7 @@ export function VillagePlay({
     setPlaced((ps) => ps.slice(0, -1));
     setHeld(spec.pieces.find((p) => !placed.slice(0, -1).some((q) => q.id === p.id)) ?? null);
     setMsg(null);
+    setLastPlacedId(null);
   }
 
   const area = placed.reduce((s, p) => s + p.w * p.h, 0);
@@ -150,6 +172,7 @@ export function VillagePlay({
   function finish() {
     if (!win) return;
     playComplete();
+    hapticWin();
     const score = placed.length * 20 + (areaOk ? 20 : 0);
     const max = spec.pieces.length * 20 + 20;
     onFinish({ score, maxScore: max, stars: starsFromScore(score, max) });
@@ -169,6 +192,7 @@ export function VillagePlay({
               disabled={used}
               onClick={() => {
                 playTap();
+                hapticTap();
                 setHeld(p);
               }}
               className={cn(
@@ -186,13 +210,17 @@ export function VillagePlay({
         })}
       </div>
       <div
-        className="relative mx-auto grid w-full max-w-sm gap-[3px] rounded-2xl p-2 shadow-card"
+        className={cn(
+          "relative mx-auto grid w-full max-w-sm gap-[3px] rounded-2xl p-2 shadow-card",
+          shaking && "juice-shake",
+        )}
         style={{
           gridTemplateColumns: `repeat(${spec.size}, minmax(0, 1fr))`,
           background:
             "linear-gradient(180deg, color-mix(in oklab, var(--color-leaf) 14%, var(--color-paper)), color-mix(in oklab, var(--color-saffron) 10%, var(--color-paper)))",
         }}
       >
+        {win && <Confetti count={50} fullscreen />}
         {Array.from({ length: spec.size * spec.size }, (_, i) => {
           const x = i % spec.size;
           const y = Math.floor(i / spec.size);
@@ -229,6 +257,7 @@ export function VillagePlay({
                 className="relative grid size-full place-items-center rounded-lg"
                 style={blockStyle(p.tone, p.roof)}
               >
+                {p.id === lastPlacedId && <Burst count={10} />}
                 {p.roof && (
                   <span
                     className="absolute inset-x-[8%] top-0 h-[30%] rounded-t-md"

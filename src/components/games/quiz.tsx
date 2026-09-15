@@ -3,10 +3,12 @@ import { Check, ChevronRight, Lightbulb, Volume2, X } from "lucide-react";
 import type { AgeGroup, QuizQuestion } from "@/lib/types";
 import { starsFromScore } from "@/lib/content";
 import { playCorrect, playWrong } from "@/lib/audio";
+import { hapticError, hapticSuccess } from "@/lib/haptics";
 import { speak, speakableQuestion, speechAvailable, stopSpeaking } from "@/lib/speech";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Confetti } from "@/components/confetti";
+import { Burst } from "@/components/burst";
 import { useLanguage, localize } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import type { PlayFinish } from "./types";
@@ -77,6 +79,7 @@ export function QuizPlay({
   });
   const [i, setI] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
+  const [shake, setShake] = useState(0);
   const [score, setScore] = useState(0);
   const duration = age ? AGE_TIMER[age] : 18;
   const [timeLeft, setTimeLeft] = useState(duration);
@@ -95,9 +98,12 @@ export function QuizPlay({
     onAnswer?.(deck[i].idx, correct);
     if (correct) {
       playCorrect();
+      hapticSuccess();
       setScore((s) => s + 1);
     } else {
       playWrong();
+      hapticError();
+      setShake((s) => s + 1);
     }
   }
 
@@ -210,26 +216,27 @@ export function QuizPlay({
           {q.hint}
         </p>
       )}
-      <ul className="grid gap-2.5">
+      <ul key={shake} className={cn("grid gap-2.5", picked !== null && !ok && "juice-shake")}>
         {choices.map((c, idx) => {
           const isCorrect = idx === q.correctIndex;
           const isPicked = idx === picked;
           return (
-            <li key={`${i}-${c}`}>
+            <li key={`${i}-${c}`} className="relative">
+              {locked && isPicked && isCorrect && <Burst count={12} />}
               <button
                 type="button"
                 onClick={() => choose(idx)}
                 disabled={locked}
                 className={cn(
-                  "flex w-full min-h-14 items-center justify-between gap-3 rounded-lg bg-paper px-4 py-3 text-left text-base shadow-card transition-[transform,box-shadow,background-color] duration-150 active:scale-[0.98]",
+                  "flex w-full min-h-14 items-center justify-between gap-3 rounded-lg bg-paper px-4 py-3 text-left text-base shadow-card transition-[transform,box-shadow,background-color] duration-150 active:scale-[0.96]",
                   !locked && "hover:shadow-lift",
-                  locked && isCorrect && "bg-leaf/12 ring-2 ring-leaf",
+                  locked && isCorrect && "juice-tada bg-leaf/12 ring-2 ring-leaf",
                   locked && isPicked && !isCorrect && "bg-clay/10 ring-2 ring-clay",
                 )}
               >
                 <span>{c}</span>
-                {locked && isCorrect && <Check className="size-5 text-leaf" />}
-                {locked && isPicked && !isCorrect && <X className="size-5 text-clay" />}
+                {locked && isCorrect && <Check className="pop-in size-5 text-leaf" />}
+                {locked && isPicked && !isCorrect && <X className="pop-in size-5 text-clay" />}
               </button>
             </li>
           );

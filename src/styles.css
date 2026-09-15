@@ -353,12 +353,92 @@
     opacity: 1;
   }
   100% {
-    transform: translateY(160px) translateX(var(--confetti-drift)) rotate(var(--confetti-rotate));
+    transform: translateY(var(--confetti-fall-dist, 160px)) translateX(var(--confetti-drift)) rotate(var(--confetti-rotate));
     opacity: 0;
   }
 }
 .confetti-piece {
   animation: confetti-fall ease-in both;
+}
+
+/* --- Game-feel / "juice" utilities: shared across every mini-game so every
+   correct answer, placement, and win gets consistent punch. --- */
+
+@keyframes shake-x {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-8px);
+  }
+  40% {
+    transform: translateX(7px);
+  }
+  60% {
+    transform: translateX(-5px);
+  }
+  80% {
+    transform: translateX(3px);
+  }
+}
+.juice-shake {
+  animation: shake-x 380ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes juice-tada {
+  0% {
+    transform: scale(1) rotate(0deg);
+  }
+  15% {
+    transform: scale(1.18) rotate(-3deg);
+  }
+  30% {
+    transform: scale(1.14) rotate(2deg);
+  }
+  50%,
+  70%,
+  90% {
+    transform: scale(1.08) rotate(-1.5deg);
+  }
+  60%,
+  80% {
+    transform: scale(1.08) rotate(1.5deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+.juice-tada {
+  animation: juice-tada 620ms ease-in-out both;
+}
+
+@keyframes juice-ring {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--juice-ring-color, var(--color-leaf)) 55%, transparent);
+    opacity: 1;
+  }
+  100% {
+    box-shadow: 0 0 0 18px color-mix(in oklab, var(--juice-ring-color, var(--color-leaf)) 0%, transparent);
+    opacity: 0;
+  }
+}
+.juice-ring {
+  animation: juice-ring 550ms ease-out both;
+}
+
+@keyframes juice-burst-piece {
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg) translateY(0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(var(--burst-rotate)) translateY(var(--burst-dist)) scale(0.4);
+    opacity: 0;
+  }
+}
+.juice-burst-piece {
+  animation: juice-burst-piece 620ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .stat-pill {
