@@ -128,6 +128,14 @@ function ProfilePage() {
             {t("signedInAs")} {user.displayName ?? user.primaryEmail}
           </p>
         )}
+        <div className="mt-3 grid gap-2 sm:grid-cols-2">
+          <Button variant="outline" asChild>
+            <Link to="/parent">{t("parentReportTitle")}</Link>
+          </Button>
+          <Button variant="outline" asChild>
+            <Link to="/classroom">{t("classroomTitle")}</Link>
+          </Button>
+        </div>
       </section>
 
       <section className="mt-4 flex items-start justify-between gap-4 rounded-xl bg-paper p-4 shadow-card">

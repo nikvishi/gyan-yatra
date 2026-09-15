@@ -1,6 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+    <!-- Daily "continue your yatra" local reminder (see lib/reminder.dart).
+         Rescheduled on every app launch, so no boot-completed receiver or
+         exact-alarm permission is needed — inexact is fine for a once-a-day nudge. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
 
     <application
         android:label="Gyan Yatra"

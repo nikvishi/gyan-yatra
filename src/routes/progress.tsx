@@ -1,4 +1,4 @@
-import { createFileRoute, Navigate } from "@tanstack/react-router";
+import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
 import { Award, Lock } from "lucide-react";
 import { BADGES, activitiesFor, levelFromXp } from "@/lib/content";
 import { useAppStore } from "@/lib/store";
@@ -6,6 +6,7 @@ import { useT } from "@/lib/i18n";
 import { Shell } from "@/components/shell";
 import { Progress } from "@/components/ui/progress";
 import { StarRow } from "@/components/stars";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/progress")({ component: ProgressPage });
@@ -63,6 +64,9 @@ function ProgressPage() {
           {lockedCount > 0 ? ` · ${lockedCount} ${t("stillLocked")}` : ""}
           {progress.dailyDone ? ` · ${t("dailyDone")}` : ""}
         </p>
+        <Button variant="outline" size="md" className="mt-3 w-full" asChild>
+          <Link to="/certificate">{t("certTitle")}</Link>
+        </Button>
       </section>
 
       <h2 className="mt-8 font-display text-2xl font-semibold">{t("badges")}</h2>

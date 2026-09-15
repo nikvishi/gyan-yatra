@@ -30,6 +30,8 @@ export type QuizQuestion = {
   promptHi?: string;
   choicesHi?: string[];
   explainHi?: string;
+  /** Shown above the prompt for picture-identification questions. */
+  image?: string;
 };
 
 export type MemoryPair = {

@@ -165,6 +165,36 @@ const UI = {
     en: "Opens every trail without stars. Turn off before giving the app to a child.",
     hi: "बिना सितारों के हर राह खोलता है। बच्चे को देने से पहले बंद करें।",
   },
+  navParent: { en: "Report", hi: "रिपोर्ट" },
+  parentReportTitle: { en: "Weekly Report", hi: "साप्ताहिक रिपोर्ट" },
+  parentReportBody: {
+    en: "A summary of the last 7 days, ready to share.",
+    hi: "पिछले 7 दिनों का सारांश, शेयर करने के लिए तैयार।",
+  },
+  reportActivities: { en: "trails finished this week", hi: "इस हफ़्ते पूरी हुई राहें" },
+  reportStars: { en: "stars earned this week", hi: "इस हफ़्ते कमाए सितारे" },
+  reportBadges: { en: "total badges", hi: "कुल बैज" },
+  reportStreak: { en: "day streak", hi: "दिन की लगन" },
+  reportWeak: { en: "Needs practice", hi: "अभ्यास चाहिए" },
+  reportWeakEmpty: { en: "Nothing pending — all caught up!", hi: "कुछ बाकी नहीं — सब पूरा!" },
+  reportShare: { en: "Share report", hi: "रिपोर्ट शेयर करें" },
+  reportCopied: { en: "Copied! Paste it into WhatsApp.", hi: "कॉपी हो गया! WhatsApp में पेस्ट करो।" },
+  reportNoActivity: {
+    en: "No trails finished this week yet.",
+    hi: "इस हफ़्ते अभी तक कोई राह पूरी नहीं हुई।",
+  },
+  certTitle: { en: "Certificate", hi: "प्रमाणपत्र" },
+  certEarned: { en: "has completed Level", hi: "ने स्तर पूरा किया"  },
+  certOn: { en: "on", hi: "तारीख" },
+  certDownload: { en: "Save certificate", hi: "प्रमाणपत्र सेव करें" },
+  certShare: { en: "Share certificate", hi: "प्रमाणपत्र शेयर करें" },
+  classroomTitle: { en: "Classroom Code", hi: "कक्षा कोड" },
+  classroomBody: {
+    en: "Share this code with your class. Everyone who enters it today gets the same daily challenge — a simple way to play together without the internet.",
+    hi: "यह कोड अपनी कक्षा के साथ साझा करें। जो भी आज यह कोड डालेगा, उसे वही दैनिक चुनौती मिलेगी — बिना इंटरनेट के साथ खेलने का आसान तरीका।",
+  },
+  classroomToday: { en: "Today's code", hi: "आज का कोड" },
+  classroomFor: { en: "for", hi: "के लिए" },
 } as const;
 
 export type UiKey = keyof typeof UI;

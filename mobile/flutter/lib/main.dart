@@ -1,6 +1,9 @@
+import "dart:async";
+
 import "package:flutter/material.dart";
 
 import "local_server.dart";
+import "reminder.dart";
 import "webview_shell.dart";
 
 /// Optional override: point the shell at a live deployment instead of the
@@ -97,6 +100,13 @@ class _YatraShellState extends State<YatraShell> {
 
       if (!mounted) return;
       setState(() => _webview = webview);
+
+      // Fire-and-forget: ask once and schedule a single daily 6 PM nudge to
+      // come back and play. Never blocks app startup; silently no-ops on
+      // desktop (Windows/macOS) and if the user declines the OS prompt.
+      if (Reminder.supported) {
+        unawaited(_scheduleDailyReminder());
+      }
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -105,6 +115,17 @@ class _YatraShellState extends State<YatraShell> {
         _errorMessage = e.toString();
       });
     }
+  }
+
+  Future<void> _scheduleDailyReminder() async {
+    final granted = await Reminder.requestPermission();
+    if (!granted) return;
+    await Reminder.scheduleDaily(
+      hour: 18,
+      minute: 0,
+      title: "Gyan Yatra",
+      body: "आज की यात्रा जारी रखो! Continue today's yatra — a few minutes keeps your streak alive.",
+    );
   }
 
   void _retry() {

@@ -11,9 +11,12 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AvatarRouteImport } from './routes/avatar'
+import { Route as CertificateRouteImport } from './routes/certificate'
+import { Route as ClassroomRouteImport } from './routes/classroom'
 import { Route as ExploreRouteImport } from './routes/explore'
 import { Route as HomeRouteImport } from './routes/home'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as ParentRouteImport } from './routes/parent'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ProgressRouteImport } from './routes/progress'
 import { Route as ReviseRouteImport } from './routes/revise'
@@ -33,6 +36,16 @@ const AvatarRoute = AvatarRouteImport.update({
   path: '/avatar',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CertificateRoute = CertificateRouteImport.update({
+  id: '/certificate',
+  path: '/certificate',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClassroomRoute = ClassroomRouteImport.update({
+  id: '/classroom',
+  path: '/classroom',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ExploreRoute = ExploreRouteImport.update({
   id: '/explore',
   path: '/explore',
@@ -46,6 +59,11 @@ const HomeRoute = HomeRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ParentRoute = ParentRouteImport.update({
+  id: '/parent',
+  path: '/parent',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProfileRoute = ProfileRouteImport.update({
@@ -92,9 +110,12 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/avatar': typeof AvatarRoute
+  '/certificate': typeof CertificateRoute
+  '/classroom': typeof ClassroomRoute
   '/explore': typeof ExploreRoute
   '/home': typeof HomeRoute
   '/login': typeof LoginRoute
+  '/parent': typeof ParentRoute
   '/profile': typeof ProfileRoute
   '/progress': typeof ProgressRoute
   '/revise': typeof ReviseRoute
@@ -107,9 +128,12 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/avatar': typeof AvatarRoute
+  '/certificate': typeof CertificateRoute
+  '/classroom': typeof ClassroomRoute
   '/explore': typeof ExploreRoute
   '/home': typeof HomeRoute
   '/login': typeof LoginRoute
+  '/parent': typeof ParentRoute
   '/profile': typeof ProfileRoute
   '/progress': typeof ProgressRoute
   '/revise': typeof ReviseRoute
@@ -123,9 +147,12 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/avatar': typeof AvatarRoute
+  '/certificate': typeof CertificateRoute
+  '/classroom': typeof ClassroomRoute
   '/explore': typeof ExploreRoute
   '/home': typeof HomeRoute
   '/login': typeof LoginRoute
+  '/parent': typeof ParentRoute
   '/profile': typeof ProfileRoute
   '/progress': typeof ProgressRoute
   '/revise': typeof ReviseRoute
@@ -140,9 +167,12 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/avatar'
+    | '/certificate'
+    | '/classroom'
     | '/explore'
     | '/home'
     | '/login'
+    | '/parent'
     | '/profile'
     | '/progress'
     | '/revise'
@@ -155,9 +185,12 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/avatar'
+    | '/certificate'
+    | '/classroom'
     | '/explore'
     | '/home'
     | '/login'
+    | '/parent'
     | '/profile'
     | '/progress'
     | '/revise'
@@ -170,9 +203,12 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/avatar'
+    | '/certificate'
+    | '/classroom'
     | '/explore'
     | '/home'
     | '/login'
+    | '/parent'
     | '/profile'
     | '/progress'
     | '/revise'
@@ -186,9 +222,12 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AvatarRoute: typeof AvatarRoute
+  CertificateRoute: typeof CertificateRoute
+  ClassroomRoute: typeof ClassroomRoute
   ExploreRoute: typeof ExploreRoute
   HomeRoute: typeof HomeRoute
   LoginRoute: typeof LoginRoute
+  ParentRoute: typeof ParentRoute
   ProfileRoute: typeof ProfileRoute
   ProgressRoute: typeof ProgressRoute
   ReviseRoute: typeof ReviseRoute
@@ -215,6 +254,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AvatarRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/certificate': {
+      id: '/certificate'
+      path: '/certificate'
+      fullPath: '/certificate'
+      preLoaderRoute: typeof CertificateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/classroom': {
+      id: '/classroom'
+      path: '/classroom'
+      fullPath: '/classroom'
+      preLoaderRoute: typeof ClassroomRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/explore': {
       id: '/explore'
       path: '/explore'
@@ -234,6 +287,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/parent': {
+      id: '/parent'
+      path: '/parent'
+      fullPath: '/parent'
+      preLoaderRoute: typeof ParentRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/profile': {
@@ -298,9 +358,12 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AvatarRoute: AvatarRoute,
+  CertificateRoute: CertificateRoute,
+  ClassroomRoute: ClassroomRoute,
   ExploreRoute: ExploreRoute,
   HomeRoute: HomeRoute,
   LoginRoute: LoginRoute,
+  ParentRoute: ParentRoute,
   ProfileRoute: ProfileRoute,
   ProgressRoute: ProgressRoute,
   ReviseRoute: ReviseRoute,

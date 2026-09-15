@@ -5,13 +5,14 @@ import { SEEKER } from "./seeker";
 import { SCHOLAR } from "./scholar";
 import { YOUTH } from "./youth";
 import { ARCADE } from "./arcade";
+import { PICTURE } from "./picture";
 
 export { AVATARS, avatarById } from "./avatars";
 export { BADGES } from "./badges";
 export { nextMathQuestion, mathBatch } from "./math";
-export { pickDailyId } from "../daily";
+export { pickDailyId, classroomCode } from "../daily";
 
-export const ALL_ACTIVITIES: Activity[] = [...ARCADE, ...LITTLE, ...SEEKER, ...SCHOLAR, ...YOUTH];
+export const ALL_ACTIVITIES: Activity[] = [...ARCADE, ...LITTLE, ...SEEKER, ...SCHOLAR, ...YOUTH, ...PICTURE];
 
 export function activitiesFor(age: AgeGroup, kind?: ActivityKind): Activity[] {
   return ALL_ACTIVITIES.filter((a) => a.age === age && (!kind || a.kind === kind));

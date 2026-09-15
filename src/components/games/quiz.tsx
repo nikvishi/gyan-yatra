@@ -196,6 +196,11 @@ export function QuizPlay({
           />
         </div>
       )}
+      {q.image && (
+        <div className="overflow-hidden rounded-xl shadow-card">
+          <img src={q.image} alt="" className="aspect-[4/3] w-full object-cover" />
+        </div>
+      )}
       <h2 className="font-display text-2xl font-semibold leading-snug whitespace-pre-line">
         {prompt}
       </h2>

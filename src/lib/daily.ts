@@ -57,3 +57,14 @@ export function pickDailyId(age: AgeGroup, date: string): string {
   const pool = POOLS[age];
   return pool[hash(`${date}:${age}`) % pool.length];
 }
+
+/**
+ * A 4-digit code, deterministic from (date, age band). Since the day's
+ * challenge is already the same for every device on the same date and age
+ * band (see pickDailyId above), this is just a friendly, memorable way for
+ * a teacher to say "we're all doing the same one today" — there is no
+ * server, so it does not actually join or sync devices.
+ */
+export function classroomCode(age: AgeGroup, date: string): string {
+  return String(hash(`classroom:${date}:${age}`) % 10000).padStart(4, "0");
+}
