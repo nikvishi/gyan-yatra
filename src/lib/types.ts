@@ -18,7 +18,9 @@ export type Engine =
   | "market"
   | "cook"
   | "maze"
-  | "village";
+  | "village"
+  | "raag"
+  | "swipe";
 
 export type QuizQuestion = {
   prompt: string;
@@ -71,6 +73,14 @@ export type MissionStep = {
   label: string;
 };
 
+export type SwipeCard = {
+  prompt: string;
+  promptHi?: string;
+  isTrue: boolean;
+  explain?: string;
+  explainHi?: string;
+};
+
 export type RaceTrack =
   | "grove"
   | "pinkcity"
@@ -113,6 +123,7 @@ export type Activity = {
   timeline?: { intro: string; events: TimelineEvent[] };
   mission?: { steps: MissionStep[]; rewardBadge: string };
   race?: { track: RaceTrack; laps: number };
+  swipe?: SwipeCard[];
 };
 
 export type BadgeDef = {

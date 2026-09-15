@@ -1,21 +1,32 @@
 import { useMemo, useState } from "react";
+import {
+  Building2,
+  Droplet,
+  Home,
+  Route,
+  School,
+  TramFront,
+  Trees,
+  Wheat,
+  type LucideIcon,
+} from "lucide-react";
 import type { AgeGroup } from "@/lib/types";
 import { starsFromScore } from "@/lib/content";
-import { playComplete, playCorrect, playWrong } from "@/lib/audio";
+import { playComplete, playCorrect, playPop, playTap, playWrong } from "@/lib/audio";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { PlayFinish } from "./types";
 
-type Piece = { id: string; name: string; w: number; h: number; color: string };
+type Piece = { id: string; name: string; w: number; h: number; color: string; icon: LucideIcon };
 
 const SETS: Record<AgeGroup, { size: number; pieces: Piece[]; brief: string; needArea?: number }> = {
   little: {
     size: 5,
     brief: "Place a well and two huts. They must not overlap.",
     pieces: [
-      { id: "well", name: "Well", w: 1, h: 1, color: "bg-peacock" },
-      { id: "hut-a", name: "Hut", w: 2, h: 2, color: "bg-saffron" },
-      { id: "hut-b", name: "Hut", w: 2, h: 2, color: "bg-marigold" },
+      { id: "well", name: "Well", w: 1, h: 1, color: "bg-peacock", icon: Droplet },
+      { id: "hut-a", name: "Hut", w: 2, h: 2, color: "bg-saffron", icon: Home },
+      { id: "hut-b", name: "Hut", w: 2, h: 2, color: "bg-marigold", icon: Home },
     ],
   },
   seeker: {
@@ -23,19 +34,19 @@ const SETS: Record<AgeGroup, { size: number; pieces: Piece[]; brief: string; nee
     brief: "Place a field (2×3), a school (2×2) and a well. Total area should be 11.",
     needArea: 11,
     pieces: [
-      { id: "field", name: "Field", w: 3, h: 2, color: "bg-leaf" },
-      { id: "school", name: "School", w: 2, h: 2, color: "bg-saffron" },
-      { id: "well", name: "Well", w: 1, h: 1, color: "bg-peacock" },
+      { id: "field", name: "Field", w: 3, h: 2, color: "bg-leaf", icon: Wheat },
+      { id: "school", name: "School", w: 2, h: 2, color: "bg-saffron", icon: School },
+      { id: "well", name: "Well", w: 1, h: 1, color: "bg-peacock", icon: Droplet },
     ],
   },
   scholar: {
     size: 7,
     brief: "Place a road (1×5), school (2×3) and two huts (2×2). School must not sit on the edge.",
     pieces: [
-      { id: "road", name: "Road", w: 5, h: 1, color: "bg-ink/50" },
-      { id: "school", name: "School", w: 3, h: 2, color: "bg-saffron" },
-      { id: "hut-a", name: "Hut A", w: 2, h: 2, color: "bg-marigold" },
-      { id: "hut-b", name: "Hut B", w: 2, h: 2, color: "bg-peacock" },
+      { id: "road", name: "Road", w: 5, h: 1, color: "bg-ink/50", icon: Route },
+      { id: "school", name: "School", w: 3, h: 2, color: "bg-saffron", icon: School },
+      { id: "hut-a", name: "Hut A", w: 2, h: 2, color: "bg-marigold", icon: Home },
+      { id: "hut-b", name: "Hut B", w: 2, h: 2, color: "bg-peacock", icon: Home },
     ],
   },
   youth: {
@@ -43,15 +54,15 @@ const SETS: Record<AgeGroup, { size: number; pieces: Piece[]; brief: string; nee
     brief:
       "Zone a metro line (1×6), an HQ office (3×2), a park (2×2) and a housing block (3×2). Office must not sit on the edge.",
     pieces: [
-      { id: "metro", name: "Metro line", w: 6, h: 1, color: "bg-ink/50" },
-      { id: "school", name: "HQ Office", w: 3, h: 2, color: "bg-saffron" },
-      { id: "park", name: "Park", w: 2, h: 2, color: "bg-leaf" },
-      { id: "housing", name: "Housing", w: 3, h: 2, color: "bg-peacock" },
+      { id: "metro", name: "Metro line", w: 6, h: 1, color: "bg-ink/50", icon: TramFront },
+      { id: "school", name: "HQ Office", w: 3, h: 2, color: "bg-saffron", icon: Building2 },
+      { id: "park", name: "Park", w: 2, h: 2, color: "bg-leaf", icon: Trees },
+      { id: "housing", name: "Housing", w: 3, h: 2, color: "bg-peacock", icon: Home },
     ],
   },
 };
 
-type Place = { id: string; x: number; y: number; w: number; h: number; color: string };
+type Place = { id: string; x: number; y: number; w: number; h: number; color: string; icon: LucideIcon };
 
 export function VillagePlay({
   age,
@@ -98,9 +109,13 @@ export function VillagePlay({
         return;
       }
     }
+    playPop();
     playCorrect();
     setMsg(null);
-    setPlaced((ps) => [...ps, { id: held.id, x: cx, y: cy, w: held.w, h: held.h, color: held.color }]);
+    setPlaced((ps) => [
+      ...ps,
+      { id: held.id, x: cx, y: cy, w: held.w, h: held.h, color: held.color, icon: held.icon },
+    ]);
     const left = remaining.filter((p) => p.id !== held.id);
     setHeld(left[0] ?? null);
   }
@@ -130,24 +145,29 @@ export function VillagePlay({
       <div className="flex flex-wrap gap-2">
         {spec.pieces.map((p) => {
           const used = placed.some((q) => q.id === p.id);
+          const Icon = p.icon;
           return (
             <button
               key={p.id}
               type="button"
               disabled={used}
-              onClick={() => setHeld(p)}
+              onClick={() => {
+                playTap();
+                setHeld(p);
+              }}
               className={cn(
-                "rounded-md px-3 py-2 text-sm font-medium shadow-card disabled:opacity-40",
+                "flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium shadow-card disabled:opacity-40",
                 held?.id === p.id ? "ring-2 ring-saffron" : "bg-paper",
               )}
             >
+              <Icon className="size-4" />
               {p.name} {p.w}×{p.h}
             </button>
           );
         })}
       </div>
       <div
-        className="mx-auto grid w-full max-w-sm gap-0.5 rounded-xl bg-ink/10 p-1"
+        className="relative mx-auto grid w-full max-w-sm gap-0.5 rounded-xl bg-gradient-to-br from-leaf/10 via-ink/5 to-saffron/10 p-1"
         style={{ gridTemplateColumns: `repeat(${spec.size}, minmax(0, 1fr))` }}
       >
         {Array.from({ length: spec.size * spec.size }, (_, i) => {
@@ -159,12 +179,26 @@ export function VillagePlay({
               key={i}
               type="button"
               onClick={() => drop(x, y)}
-              className={cn(
-                "aspect-square rounded-sm",
-                owner ? owner.color : "bg-paper hover:bg-saffron/15",
-              )}
+              className={cn("aspect-square rounded-sm", owner ? owner.color : "bg-paper hover:bg-saffron/15")}
               aria-label={`cell ${x + 1},${y + 1}`}
             />
+          );
+        })}
+        {placed.map((p) => {
+          const Icon = p.icon;
+          return (
+            <div
+              key={p.id}
+              className="pop-in pointer-events-none absolute grid place-items-center"
+              style={{
+                left: `${(p.x / spec.size) * 100}%`,
+                top: `${(p.y / spec.size) * 100}%`,
+                width: `${(p.w / spec.size) * 100}%`,
+                height: `${(p.h / spec.size) * 100}%`,
+              }}
+            >
+              <Icon className="size-[40%] text-paper drop-shadow" />
+            </div>
           );
         })}
       </div>

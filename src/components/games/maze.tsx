@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Flag, Gem, Smile } from "lucide-react";
 import type { AgeGroup } from "@/lib/types";
 import { starsFromScore } from "@/lib/content";
-import { playComplete, playCorrect, playFlip } from "@/lib/audio";
+import { playComplete, playCorrect, playPop, playStep } from "@/lib/audio";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { PlayFinish } from "./types";
@@ -80,10 +80,13 @@ export function MazePlay({
       x: pos.x + (dir === "e" ? 1 : dir === "w" ? -1 : 0),
       y: pos.y + (dir === "s" ? 1 : dir === "n" ? -1 : 0),
     };
-    playFlip();
+    playStep();
     const key = `${next.x},${next.y}`;
     const bag = coins0.includes(key) && !got.includes(key) ? [...got, key] : got;
-    if (bag.length > got.length) playCorrect();
+    if (bag.length > got.length) {
+      playPop();
+      playCorrect();
+    }
     setGot(bag);
     setPos(next);
     setMoves((m) => m + 1);
@@ -119,49 +122,88 @@ export function MazePlay({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pos, done, got, maze]);
 
+  // Swipe-to-move: a light touch/pointer gesture layer over the board.
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  function onPointerDown(e: React.PointerEvent) {
+    touchStart.current = { x: e.clientX, y: e.clientY };
+  }
+  function onPointerUp(e: React.PointerEvent) {
+    const start = touchStart.current;
+    touchStart.current = null;
+    if (!start) return;
+    const dx = e.clientX - start.x;
+    const dy = e.clientY - start.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist < 24) return;
+    if (Math.abs(dx) > Math.abs(dy)) {
+      step(dx > 0 ? "e" : "w");
+    } else {
+      step(dy > 0 ? "s" : "n");
+    }
+  }
+
   const score = got.length * 20 + (done ? 40 : 0) + Math.max(0, 30 - moves);
   const max = need * 20 + 40 + 30;
+  const cellPct = 100 / size;
 
   return (
     <div className="flex flex-col gap-4">
       <p className="text-sm text-muted">
-        Collect {need} diyas, then reach the treasury in the far corner. Arrows or the pad move you.
+        Collect {need} diyas, then reach the flag in the far corner. Swipe the board, use the pad, or arrow keys.
       </p>
       <div
-        className="mx-auto grid w-full max-w-sm gap-0 rounded-lg bg-paper p-1 shadow-card"
-        style={{ gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))` }}
+        className="relative mx-auto w-full max-w-sm touch-none select-none rounded-2xl bg-gradient-to-br from-saffron/10 via-paper to-leaf/10 p-1.5 shadow-card"
+        onPointerDown={onPointerDown}
+        onPointerUp={onPointerUp}
       >
-        {maze.map((row, y) =>
-          row.map((cell, x) => {
-            const here = pos.x === x && pos.y === y;
-            const coin = coins0.includes(`${x},${y}`) && !got.includes(`${x},${y}`);
-            const end = x === size - 1 && y === size - 1;
-            return (
-              <div
-                key={`${x}-${y}`}
-                className={cn(
-                  "aspect-square",
-                  cell.n && "border-t-2 border-ink/70",
-                  cell.e && "border-r-2 border-ink/70",
-                  cell.s && "border-b-2 border-ink/70",
-                  cell.w && "border-l-2 border-ink/70",
-                  here && "bg-saffron/30",
-                  end && "bg-marigold/25",
-                )}
-              >
-                {here ? (
-                  <span className="grid size-full place-items-center text-[10px] font-bold">You</span>
-                ) : coin ? (
-                  <span className="grid size-full place-items-center">
-                    <span className="size-2.5 rounded-full bg-marigold" />
-                  </span>
-                ) : end ? (
-                  <span className="grid size-full place-items-center text-[9px]">End</span>
-                ) : null}
-              </div>
-            );
-          }),
-        )}
+        <div
+          className="grid gap-0"
+          style={{ gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))` }}
+        >
+          {maze.map((row, y) =>
+            row.map((cell, x) => {
+              const coin = coins0.includes(`${x},${y}`) && !got.includes(`${x},${y}`);
+              const end = x === size - 1 && y === size - 1;
+              return (
+                <div
+                  key={`${x}-${y}`}
+                  className={cn(
+                    "aspect-square",
+                    cell.n && "border-t-2 border-ink/60",
+                    cell.e && "border-r-2 border-ink/60",
+                    cell.s && "border-b-2 border-ink/60",
+                    cell.w && "border-l-2 border-ink/60",
+                    end && "bg-leaf/15",
+                  )}
+                >
+                  {coin ? (
+                    <span className="pop-in grid size-full place-items-center">
+                      <Gem className="size-3.5 text-marigold drop-shadow-sm sm:size-4" fill="currentColor" fillOpacity={0.25} />
+                    </span>
+                  ) : end ? (
+                    <span className="grid size-full place-items-center">
+                      <Flag className="size-4 text-leaf sm:size-5" />
+                    </span>
+                  ) : null}
+                </div>
+              );
+            }),
+          )}
+        </div>
+        {/* Player marker — a single absolutely-positioned element that glides between cells. */}
+        <div
+          className="pointer-events-none absolute grid place-items-center transition-all duration-150 ease-out"
+          style={{
+            left: `${pos.x * cellPct}%`,
+            top: `${pos.y * cellPct}%`,
+            width: `${cellPct}%`,
+            height: `${cellPct}%`,
+          }}
+        >
+          <span className="grid size-[72%] place-items-center rounded-full bg-saffron text-paper shadow-card">
+            <Smile className="size-[65%]" />
+          </span>
+        </div>
       </div>
       <p className="text-center text-sm tabular-nums text-muted">
         Diyas {got.length}/{need} · {moves} steps

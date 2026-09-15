@@ -15,6 +15,8 @@ import { MarketPlay } from "@/components/games/market";
 import { CookPlay } from "@/components/games/cook";
 import { MazePlay } from "@/components/games/maze";
 import { VillagePlay } from "@/components/games/village";
+import { RaagPlay } from "@/components/games/raag";
+import { SwipePlay } from "@/components/games/swipe";
 import { MissionBoard } from "@/components/mission-board";
 import { RewardOverlay } from "@/components/reward-overlay";
 import { Button } from "@/components/ui/button";
@@ -83,6 +85,8 @@ function PlayPage() {
     if (activity.engine === "cook" && r.stars >= 2) extras.push("chef-hat");
     if (activity.engine === "maze" && r.stars >= 2) extras.push("maze-runner");
     if (activity.engine === "village" && r.stars >= 2) extras.push("village-planner");
+    if (activity.engine === "raag" && r.stars >= 2) extras.push("swar-sadhak");
+    if (activity.engine === "swipe" && r.stars >= 2) extras.push("swipe-sharp");
 
     recordResult(
       {
@@ -175,6 +179,10 @@ function PlayPage() {
           <MazePlay age={activity.age} onFinish={finish} />
         ) : activity.engine === "village" ? (
           <VillagePlay age={activity.age} onFinish={finish} />
+        ) : activity.engine === "raag" ? (
+          <RaagPlay age={activity.age} onFinish={finish} />
+        ) : activity.engine === "swipe" && activity.swipe ? (
+          <SwipePlay cards={activity.swipe} onFinish={finish} />
         ) : (
           <p>This activity is not ready.</p>
         )}

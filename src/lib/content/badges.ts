@@ -74,6 +74,18 @@ export const BADGES: BadgeDef[] = [
     ages: ["little", "seeker", "scholar", "youth"],
   },
   {
+    id: "swar-sadhak",
+    title: "Swar Sadhak",
+    description: "Repeat a long swar sequence in the musical game.",
+    ages: ["little", "seeker", "scholar", "youth"],
+  },
+  {
+    id: "swipe-sharp",
+    title: "Swipe Sharp",
+    description: "Sort the true/false cards with a sharp swipe.",
+    ages: ["little", "seeker", "scholar", "youth"],
+  },
+  {
     id: "color-keeper",
     title: "Colour Keeper",
     description: "Master the Rangoli Colours quiz.",

@@ -6,13 +6,22 @@ import { SCHOLAR } from "./scholar";
 import { YOUTH } from "./youth";
 import { ARCADE } from "./arcade";
 import { PICTURE } from "./picture";
+import { SWIPE } from "./swipe";
 
 export { AVATARS, avatarById } from "./avatars";
 export { BADGES } from "./badges";
 export { nextMathQuestion, mathBatch } from "./math";
 export { pickDailyId, classroomCode } from "../daily";
 
-export const ALL_ACTIVITIES: Activity[] = [...ARCADE, ...LITTLE, ...SEEKER, ...SCHOLAR, ...YOUTH, ...PICTURE];
+export const ALL_ACTIVITIES: Activity[] = [
+  ...ARCADE,
+  ...LITTLE,
+  ...SEEKER,
+  ...SCHOLAR,
+  ...YOUTH,
+  ...PICTURE,
+  ...SWIPE,
+];
 
 export function activitiesFor(age: AgeGroup, kind?: ActivityKind): Activity[] {
   return ALL_ACTIVITIES.filter((a) => a.age === age && (!kind || a.kind === kind));
