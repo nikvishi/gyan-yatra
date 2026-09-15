@@ -69,10 +69,13 @@ export function QuizPlay({
   onAnswer?: (index: number, correct: boolean) => void;
   shuffle?: boolean;
 }) {
-  // Built once per mount so re-renders never reshuffle mid-quiz.
+  // Built once per mount so re-renders never reshuffle mid-quiz. Question
+  // ORDER is left as authored (topics are written easy-to-hard) — only the
+  // answer positions within each question are shuffled, so memorizing "the
+  // 2nd option" never works but the difficulty curve stays intact.
   const [deck] = useState(() => {
     const order = questions.map((_, k) => k);
-    return (shuffle ? shuffled(order) : order).map((idx) => ({
+    return order.map((idx) => ({
       idx,
       q: shuffle ? shuffleChoices(questions[idx]) : questions[idx],
     }));
