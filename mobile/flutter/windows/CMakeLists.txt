@@ -32,6 +32,14 @@ set(CMAKE_CXX_FLAGS_PROFILE "${CMAKE_CXX_FLAGS_RELEASE}")
 # Use Unicode for all projects.
 add_definitions(-DUNICODE -D_UNICODE)
 
+# The webview_windows plugin still includes the deprecated
+# <experimental/coroutine> header, which newer MSVC toolchains (VS 2026+)
+# turn into a hard compile error. Silence it here, at the top level, so the
+# definition reaches the plugin subdirectory pulled in by
+# generated_plugins.cmake below — this is the plugin's own source (from the
+# pub cache), not ours to edit directly.
+add_compile_definitions(_SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS)
+
 # Compilation settings that should be applied to most targets.
 #
 # Be cautious about adding new options here, as plugins use this function by
