@@ -1,0 +1,35 @@
+name: gyan_yatra
+description: Gyan Yatra — educational adventure for kids 5–15. Android / iOS wrapper.
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  webview_flutter: ^4.10.0
+  webview_flutter_android: ^4.3.0
+  webview_flutter_wkwebview: ^3.16.0
+  # Windows has no webview_flutter platform implementation at all — this is
+  # the WebView2-backed package used there instead (see lib/webview_shell.dart).
+  webview_windows: ^0.4.0
+  # Local-first offline hosting: the web build is bundled as a single zip
+  # asset (assets/www.zip, written by scripts/build-*.sh), extracted once to
+  # a writable app directory, then served over 127.0.0.1 with an SPA
+  # fallback — see lib/local_server.dart.
+  path_provider: ^2.1.4
+  archive: ^3.6.1
+  shelf: ^1.4.1
+  shelf_static: ^1.1.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/www.zip

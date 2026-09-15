@@ -1,0 +1,148 @@
+import type { BadgeDef } from "@/lib/types";
+
+export const BADGES: BadgeDef[] = [
+  {
+    id: "first-step",
+    title: "First Step",
+    description: "Finish any activity on your yatra.",
+    ages: ["little", "seeker", "scholar", "youth"],
+  },
+  {
+    id: "story-listener",
+    title: "Story Listener",
+    description: "Read two stories all the way through.",
+    ages: ["little", "seeker", "scholar", "youth"],
+  },
+  {
+    id: "star-collector",
+    title: "Star Collector",
+    description: "Earn 15 stars across games and puzzles.",
+    ages: ["little", "seeker", "scholar", "youth"],
+  },
+  {
+    id: "streak-3",
+    title: "Three-Day Lamp",
+    description: "Play on three different days in a row.",
+    ages: ["little", "seeker", "scholar", "youth"],
+  },
+  {
+    id: "streak-7",
+    title: "Week of Wonder",
+    description: "Keep a seven-day learning streak.",
+    ages: ["little", "seeker", "scholar", "youth"],
+  },
+  {
+    id: "daily-spark",
+    title: "Daily Spark",
+    description: "Finish three daily challenges.",
+    ages: ["little", "seeker", "scholar", "youth"],
+  },
+  {
+    id: "coin-pouch",
+    title: "Coin Pouch",
+    description: "Save 200 coins from play and markets.",
+    ages: ["little", "seeker", "scholar", "youth"],
+  },
+  {
+    id: "race-ace",
+    title: "Race Ace",
+    description: "Finish a Math Racing heat with two or more stars.",
+    ages: ["little", "seeker", "scholar", "youth"],
+  },
+  {
+    id: "market-mogul",
+    title: "Market Mogul",
+    description: "Close Market Master in profit.",
+    ages: ["little", "seeker", "scholar", "youth"],
+  },
+  {
+    id: "chef-hat",
+    title: "Chef’s Hat",
+    description: "Serve every dish in a Cooking Challenge.",
+    ages: ["little", "seeker", "scholar", "youth"],
+  },
+  {
+    id: "maze-runner",
+    title: "Fort Runner",
+    description: "Find the treasury with every diya lit.",
+    ages: ["little", "seeker", "scholar", "youth"],
+  },
+  {
+    id: "village-planner",
+    title: "Village Planner",
+    description: "Raise a village that fits the brief.",
+    ages: ["little", "seeker", "scholar", "youth"],
+  },
+  {
+    id: "color-keeper",
+    title: "Colour Keeper",
+    description: "Master the Rangoli Colours quiz.",
+    ages: ["little"],
+  },
+  {
+    id: "animal-friend",
+    title: "Animal Friend",
+    description: "Meet the animals of India.",
+    ages: ["little"],
+  },
+  {
+    id: "little-reader",
+    title: "Little Reader",
+    description: "Complete the first Little Explorers mission.",
+    ages: ["little"],
+  },
+  {
+    id: "bharat-explorer",
+    title: "Bharat Explorer",
+    description: "Finish the Incredible India map quiz.",
+    ages: ["seeker"],
+  },
+  {
+    id: "market-whiz",
+    title: "Market Whiz",
+    description: "Make correct change in the bazaar.",
+    ages: ["seeker"],
+  },
+  {
+    id: "history-trail",
+    title: "History Trail",
+    description: "Complete the Seekers history mission.",
+    ages: ["seeker"],
+  },
+  {
+    id: "citizen-scholar",
+    title: "Citizen Scholar",
+    description: "Pass Constitution Quest.",
+    ages: ["scholar"],
+  },
+  {
+    id: "science-streak",
+    title: "Monsoon Mind",
+    description: "Finish the Science of Monsoon quiz.",
+    ages: ["scholar"],
+  },
+  {
+    id: "timeline-master",
+    title: "Timeline Master",
+    description: "Order India's freedom events correctly.",
+    ages: ["scholar"],
+  },
+  {
+    id: "current-affairs-ace",
+    title: "Current Affairs Ace",
+    description: "Master the Young Bharat current affairs quiz.",
+    ages: ["youth"],
+  },
+  {
+    id: "money-mind",
+    title: "Money Mind",
+    description: "Complete the financial literacy trail.",
+    ages: ["youth"],
+  },
+  {
+    id: "constitution-adult",
+    title: "Civic Mind",
+    description: "Finish the Young Bharat civics deep-dive.",
+    ages: ["youth"],
+  },
+];
