@@ -53,6 +53,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: android-packages
+          retention-days: 2
           path: |
             dist/Gyan-Yatra-Release.apk
             dist/Gyan-Yatra-PlayStore.aab
@@ -98,6 +99,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: apple-packages
+          retention-days: 2
           path: |
             dist/Gyan-Yatra-macOS.dmg
             dist/Gyan-Yatra-iOS.ipa
@@ -147,4 +149,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: windows-package
+          retention-days: 2
           path: dist/Gyan-Yatra-Windows-Setup.exe
